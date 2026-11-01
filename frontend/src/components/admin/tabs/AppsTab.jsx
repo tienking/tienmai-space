@@ -23,6 +23,11 @@ const APPS = [
     description: "Crypto news aggregated from RSS feeds, with market chart + AI chat.",
     url: "/projects/crypto-news/", adminUrl: "/projects/crypto-news/admin", statusUrl: "/api/crypto-news/health",
   },
+  {
+    id: "music-together", icon: "🎵", name: "Music Together",
+    description: "Shared listening room: everyone hears the same track at the same moment.",
+    url: "/projects/music-together/", adminUrl: "/projects/music-together/admin", statusUrl: "/api/music-together/health",
+  },
 ];
 
 const STATUS_STYLE = {
