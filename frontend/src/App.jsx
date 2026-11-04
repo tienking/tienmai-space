@@ -7,6 +7,7 @@ import { useProfile } from "./hooks/useProfile";
 import { computeGallery, galleryUrl, galleryCaption } from "./lib/gallery";
 import Lightbox from "./components/portfolio/Lightbox";
 import JDMatchBanner from "./components/portfolio/JDMatchBanner";
+import openToWorkIcon from "./assets/icons8-check-96.png";
 import certIcon from "./assets/icons8-student-male-96.png";
 import SkillIcon from "./components/SkillIcon";
 import { DEFAULT_SKILL_ICON } from "./lib/skillIcons";
@@ -493,13 +494,18 @@ export default function App() {
                     </div>
                 }
               </div>
-              <div style={{
-                position: "absolute", bottom: 14, right: -10,
-                width: 50, height: 50, borderRadius: "50%",
-                background: A, border: `4px solid ${BG_DARK}`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 20, boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
-              }}>💼</div>
+              {/* Open-to-work mark on the avatar: white so the green check reads */}
+              {profile.openToWork && (
+                <div title="Open to Work" style={{
+                  position: "absolute", bottom: 14, right: -10,
+                  width: 50, height: 50, borderRadius: "50%",
+                  background: "#fff", border: `4px solid ${BG_DARK}`,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
+                }}>
+                  <img src={openToWorkIcon} alt="Open to Work" draggable={false} style={{ width: 30, height: 30, objectFit: "contain" }} />
+                </div>
+              )}
             </div>
           </div>
         </div>

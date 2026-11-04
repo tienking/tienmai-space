@@ -100,6 +100,7 @@ tienmai-space/
         ├── index.css             # Global styles
         ├── assets/icons/         # Skill group icon set (PNG, Icons8)
         ├── assets/icons8-student-male-96.png  # Certifications icon (kept out of the skill icon set)
+        ├── assets/icons8-check-96.png         # Open-to-work mark on the avatar (only while Open to Work is on)
         ├── lib/
         │   ├── gallery.js        # Gallery helpers (galleryUrl, galleryCaption, computeGallery)
         │   ├── owner.js          # Owner-named texts (chat greeting, resume file name)
