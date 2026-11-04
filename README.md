@@ -119,7 +119,7 @@ tienmai-space/
 ### Portfolio Page (`tienmai.space`)
 - Fixed design: dark hero, orange/coral accent (#ec563d), light content sections
 - Avatar, name, title, location, social links, Open to Work badge
-- Resume button → PDF popup viewer + download
+- Resume button → PDF popup viewer + download (saved as `<Profile_Name>_Resume.pdf`)
 - Sections: About, Skills (grouped), Experience, Education, Projects, Certifications, Gallery
 - Certifications: sorted by date, expandable list
 - Gallery: images with captions, grouped by year (newest first), 4-column grid, lightbox with caption display
@@ -145,7 +145,7 @@ tienmai-space/
 
 ### Admin Dashboard (`tienmai.space/admin`)
 - JWT login with brute force protection: 5 failed attempts per client IP → 5-minute lockout (countdown shown); real IP taken from nginx's `X-Real-IP`
-- **Tabs:** Basic Info, About, Skills, Experience, Education, Projects, Certifications, Gallery, Resume, Analytics, AI Models, Live Apps, Settings
+- **Tabs:** Basic Info, About, Skills, Experience, Education, Projects, Certifications, Gallery, Resume, Analytics, AI Models, Live Apps (tienmai.space only), Settings
 - **Gallery tab:** visibility toggle, drag-and-drop reordering, per-image year (dropdown from first job year to current) and caption
 - **Analytics:** total visitors, total messages, 7-day visitor chart, recent questions list
 - **Live Apps tab:** cards for every app deployed on tienmai.space (Portfolio, Job Tracker, AI Dashboard, Crypto News, Music Together) with Online/Offline status and links to open each app / its admin page in a new tab

@@ -19,6 +19,7 @@ import docx
 import io
 import json
 import re
+import unicodedata
 import pdfplumber
 
 # --- Gemini Client ---
@@ -192,7 +193,14 @@ async def get_resume():
     """Serve resume PDF file."""
     if not os.path.exists(RESUME_PATH):
         raise HTTPException(status_code=404, detail="Resume not found")
-    return FileResponse(RESUME_PATH, media_type="application/pdf", filename="Tien_Mai_Resume.pdf")
+    return FileResponse(RESUME_PATH, media_type="application/pdf", filename=resume_filename((await get_profile()).get("name")))
+
+
+def resume_filename(name) -> str:
+    """Download name from the site owner's name: "Thanh Nhân" -> Thanh_Nhan_Resume.pdf."""
+    ascii_name = unicodedata.normalize("NFKD", (name or "").replace("đ", "d").replace("Đ", "D")).encode("ascii", "ignore").decode()
+    words = re.findall(r"[A-Za-z0-9]+", ascii_name)
+    return "_".join(words + ["Resume"]) + ".pdf"
 
 # --- Public: Check resume exists ---
 @router.get("/api/resume/exists")
