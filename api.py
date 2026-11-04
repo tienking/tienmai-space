@@ -197,7 +197,7 @@ async def get_resume():
 
 
 def resume_filename(name) -> str:
-    """Download name from the site owner's name: "Thanh Nhân" -> Thanh_Nhan_Resume.pdf."""
+    """Download name from the site owner's name: "Thanh Nhàn" -> Thanh_Nhan_Resume.pdf."""
     ascii_name = unicodedata.normalize("NFKD", (name or "").replace("đ", "d").replace("Đ", "D")).encode("ascii", "ignore").decode()
     words = re.findall(r"[A-Za-z0-9]+", ascii_name)
     return "_".join(words + ["Resume"]) + ".pdf"

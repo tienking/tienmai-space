@@ -1,6 +1,6 @@
 // Texts that name the site's owner, taken from the profile (each site has its own).
 
-/** Download name for the resume, same rule as the backend: "Thanh Nhân" -> Thanh_Nhan_Resume.pdf. */
+/** Download name for the resume, same rule as the backend: "Thanh Nhàn" -> Thanh_Nhan_Resume.pdf. */
 export function resumeFilename(name) {
   const ascii = (name || "").replace(/đ/g, "d").replace(/Đ/g, "D").normalize("NFKD").replace(/[̀-ͯ]/g, "");
   const words = ascii.match(/[A-Za-z0-9]+/g) || [];
