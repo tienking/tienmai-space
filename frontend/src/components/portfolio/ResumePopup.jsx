@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import { resumeFilename } from "../../lib/owner";
 
-export default function ResumePopup({ onClose }) {
+export default function ResumePopup({ onClose, ownerName }) {
   const [iframeLoading, setIframeLoading] = useState(true);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function ResumePopup({ onClose }) {
               const blob = await res.blob();
               const url = URL.createObjectURL(blob);
               const a = document.createElement("a");
-              a.href = url; a.download = "Tien_Mai_Resume.pdf"; a.click();
+              a.href = url; a.download = resumeFilename(ownerName); a.click();
               URL.revokeObjectURL(url);
             }}
             style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", borderRadius: 9, background: "var(--accent)", color: "#0a0a0b", border: "none", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "var(--font-display)" }}

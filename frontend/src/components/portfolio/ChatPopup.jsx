@@ -1,10 +1,14 @@
 import { useState, useRef, useEffect } from "react";
+import { welcomeText } from "../../lib/owner";
 
 const API_URL = "/api/chat";
 const STORAGE_SESSION = "tienmai_session_id";
 const STORAGE_MESSAGES = "tienmai_chat_messages";
 const SUGGESTED_QUESTIONS = ["Work experience?", "Skills & tools?", "Certifications?", "Open to work?"];
-const WELCOME_MSG = { role: "assistant", content: "Hey! I'm Tien — feel free to ask me anything 👋" };
+// The greeting is written out when shown, from the owner's name, so a rename reaches saved chats too.
+const WELCOME_MSG = { role: "assistant", welcome: true };
+// Saved chats from before the greeting followed the profile hold it as text.
+const LEGACY_WELCOME = "Hey! I'm Tien — feel free to ask me anything 👋";
 
 function generateSessionId() {
   return Math.random().toString(36).slice(2);
@@ -38,7 +42,7 @@ function ChatMessage({ msg }) {
   );
 }
 
-export function ChatPopup({ onClose }) {
+export function ChatPopup({ onClose, ownerName }) {
   const [sessionId, setSessionId] = useState(() => {
     const s = localStorage.getItem(STORAGE_SESSION);
     if (s) return s;
@@ -49,7 +53,7 @@ export function ChatPopup({ onClose }) {
   const [messages, setMessages] = useState(() => {
     try {
       const stored = localStorage.getItem(STORAGE_MESSAGES);
-      if (stored) return JSON.parse(stored);
+      if (stored) return JSON.parse(stored).map(m => (m.role === "assistant" && m.content === LEGACY_WELCOME ? WELCOME_MSG : m));
     } catch {}
     return [WELCOME_MSG];
   });
@@ -153,7 +157,7 @@ export function ChatPopup({ onClose }) {
       </div>
 
       <div ref={chatContainerRef} style={{ flex: 1, overflowY: "auto", padding: "14px 12px", overscrollBehavior: "contain" }}>
-        {messages.map((msg, i) => <ChatMessage key={i} msg={msg} />)}
+        {messages.map((msg, i) => <ChatMessage key={i} msg={msg.welcome ? { ...msg, content: welcomeText(ownerName) } : msg} />)}
         {messages.length === 1 && !loading && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8, marginLeft: 33 }}>
             {SUGGESTED_QUESTIONS.map(q => (

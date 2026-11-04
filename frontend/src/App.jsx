@@ -783,7 +783,7 @@ export default function App() {
       </footer>
 
       {/* ══ Overlays ══════════════════════════════════════════════════════════ */}
-      {resumeOpen     && <ResumePopup onClose={() => setResumeOpen(false)} />}
+      {resumeOpen     && <ResumePopup ownerName={profile.name} onClose={() => setResumeOpen(false)} />}
       {lbIdx !== null && <Lightbox images={sortedGallery} index={lbIdx} onClose={() => setLbIdx(null)} />}
 
       {/* Chat popup: dark bg + orange accent via CSS var + color inheritance */}
@@ -801,7 +801,7 @@ export default function App() {
         "--font-display":  "'Syne', sans-serif",
         "--font-mono":     "'DM Mono', monospace",
       }}>
-        {chatOpen && <ChatPopup onClose={() => setChatOpen(false)} />}
+        {chatOpen && <ChatPopup ownerName={profile.name} onClose={() => setChatOpen(false)} />}
       </div>
 
       <FloatingButton onClick={() => setChatOpen(p => !p)} isOpen={chatOpen} />

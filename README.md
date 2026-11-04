@@ -12,7 +12,7 @@ A full-stack personal profile website featuring:
 
 - **Portfolio page** — Dark hero, orange/coral accent, service-card skills, timeline experience, dark footer. Self-contained design (no CSS var theme system)
 - **JD Match Banner** — Recruiters upload a job description and get instant AI analysis: match %, skills breakdown, first-person assessment
-- **AI Chatbot** — Gemini-powered assistant that speaks as Tien Mai in first person; supports file upload
+- **AI Chatbot** — Gemini-powered assistant that speaks as the site owner (profile name) in first person; supports file upload
 - **Telegram Bot** — Same AI assistant on Telegram; pushes owner notifications on new chats and JD uploads
 - **Admin Dashboard** — Full CMS for profile content, analytics, and account settings (Theme + Fonts tabs removed — portfolio uses a fixed design)
 
@@ -132,7 +132,8 @@ tienmai-space/
 - All colors fixed in code (App.jsx) — no runtime theming
 
 ### AI Chatbot
-- Speaks in first person as Tien Mai — not as a third-party AI assistant
+- Speaks in first person as the site owner (the profile's name) — not as a third-party AI assistant
+- Greets with the profile name ("Hey! I'm <name> — …"); chats saved with the old fixed greeting get the new one
 - RAG via system prompt injection with full profile context (including open-to-work status)
 - Responds in the user's language automatically
 - Supports file upload: PDF, Word (.docx), Text (.txt)

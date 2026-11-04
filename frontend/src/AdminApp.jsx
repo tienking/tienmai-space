@@ -197,7 +197,7 @@ function Dashboard({ token, onLogout }) {
           {activeTab === "certifications" && <CertificationTab items={profile.certifications || []} onSave={save} saving={saving} />}
           {activeTab === "gallery"        && <GalleryTab gallery={profile.gallery || []} experiences={profile.experiences || []} galleryVisible={profile.galleryVisible !== false} onSave={saveGallery} onSaveProfile={save} saving={saving} />}
           {/* Non-TabCard tabs — wrapped in a scroll pane so scrollbar starts at top of content */}
-          {activeTab === "resume"      && <div style={SP}><ResumeTab token={token} resumeVisible={profile.resumeVisible !== false} onSave={save} saving={saving} /></div>}
+          {activeTab === "resume"      && <div style={SP}><ResumeTab token={token} resumeVisible={profile.resumeVisible !== false} ownerName={profile.name} onSave={save} saving={saving} /></div>}
           {activeTab === "analytics"   && <div style={SP}><AnalyticsTab token={token} /></div>}
           {activeTab === "ai"          && <div style={SP}><AITab token={token} /></div>}
           {activeTab === "apps" && __SITE_LIVE_APPS__ && <div style={SP}><AppsTab /></div>}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
+import { resumeFilename } from "../../../lib/owner";
 
-export default function ResumeTab({ token, resumeVisible, onSave, saving }) {
+export default function ResumeTab({ token, resumeVisible, ownerName, onSave, saving }) {
   const [hasResume, setHasResume] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
@@ -63,7 +64,7 @@ export default function ResumeTab({ token, resumeVisible, onSave, saving }) {
           <div style={{ width: 40, height: 40, borderRadius: 10, background: hasResume ? "var(--accent-dim)" : "var(--bg-surface)", border: `1px solid ${hasResume ? "var(--accent-border)" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>📄</div>
           <div>
             <p style={{ fontSize: 14, fontWeight: 500 }}>{hasResume ? "Resume uploaded" : "No resume uploaded"}</p>
-            <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>{hasResume ? "Tien_Mai_Resume.pdf — visible on profile" : "Upload a PDF to show on your profile"}</p>
+            <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>{hasResume ? `${resumeFilename(ownerName)} — visible on profile` : "Upload a PDF to show on your profile"}</p>
           </div>
           {hasResume && <a href="/api/resume/file" target="_blank" style={{ marginLeft: "auto", fontSize: 12, color: "var(--accent)", textDecoration: "none", fontFamily: "var(--font-mono)" }}>Preview →</a>}
         </div>
