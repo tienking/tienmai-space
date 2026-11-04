@@ -120,7 +120,7 @@ tienmai-space/
 - Fixed design: dark hero, orange/coral accent (#ec563d), light content sections
 - Avatar, name, title, location, social links, Open to Work badge
 - Resume button → PDF popup viewer + download (saved as `<Profile_Name>_Resume.pdf`)
-- Sections: About, Skills (grouped), Experience, Education, Projects, Certifications, Gallery
+- Sections: About, Skills (grouped), Experience, Education, Projects, Certifications, Gallery — line breaks typed in About, Experience and Project descriptions are kept
 - Certifications: sorted by date, expandable list
 - Gallery: images with captions, grouped by year (newest first), 4-column grid, lightbox with caption display
 - AI chatbot popup (bottom right) — suggested questions, session persistence, new conversation clears UI and MongoDB history

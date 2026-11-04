@@ -653,7 +653,7 @@ export default function App() {
                         {exp.period}
                       </span>
                     </div>
-                    {exp.description && <p style={{ fontSize: 13, color: "#4b5563", lineHeight: 1.78 }}>{exp.description}</p>}
+                    {exp.description && <p style={{ fontSize: 13, color: "#4b5563", lineHeight: 1.78, whiteSpace: "pre-wrap" }}>{exp.description}</p>}
                   </div>
                 </div>
               ))}
@@ -699,7 +699,7 @@ export default function App() {
                     <p style={{ fontSize: 14, fontWeight: 700, color: "#111", flex: 1, marginRight: 8 }}>{p.title}</p>
                     {p.tag && <span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: A, background: `${A}10`, border: `1px solid ${A}28`, borderRadius: 6, padding: "2px 8px", flexShrink: 0 }}>{p.tag}</span>}
                   </div>
-                  <p style={{ fontSize: 13, color: "#4b5563", lineHeight: 1.72, flex: 1 }}>{p.description}</p>
+                  <p style={{ fontSize: 13, color: "#4b5563", lineHeight: 1.72, flex: 1, whiteSpace: "pre-wrap" }}>{p.description}</p>
                   {p.link && <a href={p.link} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: A, marginTop: 14, display: "inline-flex", alignItems: "center", gap: 4, textDecoration: "none", fontWeight: 600 }}>View project →</a>}
                 </div>
               </div>
