@@ -91,6 +91,8 @@ export default defineConfig({
     },
   },
   build: {
+    // Skill icons stay separate files (loaded when shown), not inlined into the JS bundle.
+    assetsInlineLimit: (file) => (file.split("\\").join("/").includes("/src/assets/icons/") ? false : undefined),
     rollupOptions: {
       input: {
         main:  resolve(__dirname, "index.html"),

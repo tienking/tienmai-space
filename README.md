@@ -98,8 +98,11 @@ tienmai-space/
         ├── App.jsx               # Portfolio root — template-inspired design (self-contained)
         ├── AdminApp.jsx          # Admin root — 12 tabs (Theme + Fonts removed)
         ├── index.css             # Global styles
+        ├── assets/icons/         # Skill group icon set (PNG, Icons8)
         ├── lib/
-        │   └── gallery.js        # Gallery helpers (galleryUrl, galleryCaption, computeGallery)
+        │   ├── gallery.js        # Gallery helpers (galleryUrl, galleryCaption, computeGallery)
+        │   ├── owner.js          # Owner-named texts (chat greeting, resume file name)
+        │   └── skillIcons.js     # Skill icon set from assets/icons (keys, labels, default)
         ├── hooks/
         │   ├── useProfile.js     # Fetch + apply theme/fonts
         │   └── useAuth.js        # Admin JWT auth
@@ -147,6 +150,7 @@ tienmai-space/
 ### Admin Dashboard (`tienmai.space/admin`)
 - JWT login with brute force protection: 5 failed attempts per client IP → 5-minute lockout (countdown shown); real IP taken from nginx's `X-Real-IP`
 - **Tabs:** Basic Info, About, Skills, Experience, Education, Projects, Certifications, Gallery, Resume, Analytics, AI Models, Live Apps (tienmai.space only), Settings
+- **Skill group icons:** chosen from the icon set in `frontend/src/assets/icons/` (searchable picker, PNG 96×96, transparent); add an icon by dropping a PNG there and pushing. A group stores the file name without `.png`, so renaming a file means choosing that icon again. Groups saved with an old emoji keep showing it, marked **Choose new** in the admin; a group without an icon uses `development-skill`
 - **Gallery tab:** visibility toggle, drag-and-drop reordering, per-image year (dropdown from first job year to current) and caption
 - **Analytics:** total visitors, total messages, 7-day visitor chart, recent questions list
 - **Live Apps tab:** cards for every app deployed on tienmai.space (Portfolio, Job Tracker, AI Dashboard, Crypto News, Music Together) with Online/Offline status and links to open each app / its admin page in a new tab

@@ -1,42 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import { TabCard, Field, SmallBtn, inputStyle } from "../shared";
+import SkillIcon from "../../SkillIcon";
+import { SKILL_ICONS, DEFAULT_SKILL_ICON, skillIcon } from "../../../lib/skillIcons";
 
-const SKILL_ICONS = [
-  // Dev & Code
-  "💻", "🖥️", "📱", "⌨️", "🖱️", "⚙️", "🔧", "🧰", "🔗", "📦",
-  "🛠️", "🪛", "🪝", "🧵", "🪢", "🔩", "⛓️", "🗜️",
-  // Data & Analytics
-  "🗄️", "📊", "📈", "💾", "🔢", "🔍", "📡", "☁️",
-  "📉", "🧮", "🗃️", "📂", "🪣", "🔭", "📻",
-  // Web & Network
-  "🌐", "🚀", "🔄", "🌍", "🗺️",
-  "🛰️", "📶", "🔃", "🌩️", "⛅",
-  // Security
-  "🔒", "🛡️", "🔐", "🔑",
-  "🗝️", "🚪", "🔓", "🪪", "🧱",
-  // Design & UI
-  "🎨", "📐", "🧩", "🖼️", "🎛️",
-  "🖌️", "✏️", "📏", "🪄", "🎭", "🖋️", "🔲", "🎞️",
-  // AI & Research
-  "🤖", "🧠", "💡", "🔬", "🧪",
-  "🧬", "🔮", "🪄", "🧿", "💎", "🌀", "🫧",
-  // Workflow & Testing
-  "🎯", "✅", "🔀", "🏗️", "🌿", "🔌",
-  "🪄", "🚦", "🗓️", "⏱️", "🔂", "📌", "🚧", "🧹",
-  // Docs & Comms
-  "📝", "🗂️", "📋", "🔔", "📬",
-  "📄", "📑", "📓", "📒", "📚", "✉️", "💬", "🗣️", "📢",
-  // Collaboration & Management
-  "👥", "🤝", "🏢", "🗺️", "📍", "🎤", "🏷️", "📎",
-  // Misc tech
-  "⚡", "🧲", "🏆", "🔁",
-  "🔋", "💡", "🔦", "🪫", "🎲", "🧊", "🌊", "🔥", "💫", "⭐",
-];
-
-// ── Icon dropdown picker ───────────────────────────────────────────────────────
+// ── Icon dropdown picker (the icon set in src/assets/icons) ───────────────────
 function IconPicker({ value, onChange }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const ref = useRef(null);
+  const current = skillIcon(value);
 
   useEffect(() => {
     if (!open) return;
@@ -45,20 +17,26 @@ function IconPicker({ value, onChange }) {
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
+  const q = query.trim().toLowerCase();
+  const shown = q ? SKILL_ICONS.filter(icon => icon.label.includes(q)) : SKILL_ICONS;
+
   return (
     <div ref={ref} style={{ position: "relative", display: "inline-block" }}>
       <button
         type="button"
-        onClick={() => setOpen(o => !o)}
+        onClick={() => { setOpen(o => !o); setQuery(""); }}
+        title={current ? current.label : "Old emoji icon: choose one from the set"}
         style={{
           display: "flex", alignItems: "center", gap: 8,
           padding: "7px 12px", borderRadius: 9,
-          border: "1px solid var(--border)", background: "var(--bg-card)",
+          border: `1px solid ${current ? "var(--border)" : "var(--accent-border)"}`, background: "var(--bg-card)",
           color: "var(--text-muted)", cursor: "pointer", transition: "border-color .15s",
         }}
       >
-        <span style={{ fontSize: 20, lineHeight: 1 }}>{value}</span>
-        <span style={{ fontSize: 11, fontFamily: "var(--font-display)" }}>Change {open ? "▴" : "▾"}</span>
+        <SkillIcon icon={value} size={22} />
+        <span style={{ fontSize: 11, fontFamily: "var(--font-display)", color: current ? undefined : "var(--accent)" }}>
+          {current ? "Change" : "Choose new"} {open ? "▴" : "▾"}
+        </span>
       </button>
 
       {open && (
@@ -72,35 +50,46 @@ function IconPicker({ value, onChange }) {
           {/* outer: border + radius + shadow — overflow:hidden clips scroll container at corners */}
           <div style={{
             position: "absolute", top: "calc(100% + 6px)", right: 0, zIndex: 200,
-            border: "1px solid var(--border)", borderRadius: 12,
-            boxShadow: "0 8px 28px rgba(0,0,0,0.45)", overflow: "hidden", width: 252,
+            border: "1px solid var(--border)", borderRadius: 12, background: "var(--bg-surface)",
+            boxShadow: "0 8px 28px rgba(0,0,0,0.45)", overflow: "hidden", width: 288, maxWidth: "calc(100vw - 32px)",
           }}>
+            <div style={{ padding: "10px 10px 6px" }}>
+              <input
+                type="search" aria-label="Search icons" placeholder={`Search ${SKILL_ICONS.length} icons…`} autoFocus
+                value={query} onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => { if (e.key === "Escape") setOpen(false); }}
+                style={{ ...inputStyle, padding: "6px 10px", fontSize: 12 }}
+              />
+            </div>
             {/* inner: scrollable grid */}
-            <div className="ikp-scroll" style={{
-              background: "var(--bg-surface)",
-              maxHeight: 192, overflowY: "auto", overflowX: "hidden",
-              padding: "10px 14px 10px 10px",
-              display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 4,
+            <div className="ikp-scroll" role="listbox" aria-label="Icons" style={{
+              maxHeight: 240, overflowY: "auto", overflowX: "hidden",
+              padding: "4px 12px 10px 10px",
+              display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 4,
             }}>
-              {SKILL_ICONS.map(icon => (
+              {shown.map(icon => (
                 <button
-                  key={icon}
+                  key={icon.key}
                   type="button"
-                  title={icon}
-                  onClick={() => { onChange(icon); setOpen(false); }}
+                  role="option"
+                  aria-selected={value === icon.key}
+                  aria-label={icon.label}
+                  title={icon.label}
+                  onClick={() => { onChange(icon.key); setOpen(false); }}
                   style={{
-                    fontSize: 18, lineHeight: 1, padding: "5px 4px", borderRadius: 6,
-                    border: value === icon ? "2px solid var(--accent)" : "1px solid transparent",
-                    background: value === icon ? "var(--accent-dim)" : "transparent",
+                    padding: 5, borderRadius: 6, aspectRatio: "1",
+                    border: value === icon.key ? "2px solid var(--accent)" : "1px solid transparent",
+                    background: value === icon.key ? "var(--accent-dim)" : "transparent",
                     cursor: "pointer", transition: "background .1s",
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}
-                  onMouseEnter={e => { if (icon !== value) e.currentTarget.style.background = "var(--bg-card)"; }}
-                  onMouseLeave={e => { if (icon !== value) e.currentTarget.style.background = "transparent"; }}
+                  onMouseEnter={e => { if (icon.key !== value) e.currentTarget.style.background = "var(--bg-card)"; }}
+                  onMouseLeave={e => { if (icon.key !== value) e.currentTarget.style.background = "transparent"; }}
                 >
-                  {icon}
+                  <img src={icon.url} alt="" loading="lazy" draggable={false} style={{ width: 28, height: 28, objectFit: "contain" }} />
                 </button>
               ))}
+              {!shown.length && <p style={{ gridColumn: "1 / -1", fontSize: 12, color: "var(--text-muted)", textAlign: "center", padding: "12px 0" }}>No icon matches "{query.trim()}"</p>}
             </div>
           </div>
         </>
@@ -115,13 +104,13 @@ export default function SkillsTab({ profile, onSave, saving }) {
   const isGrouped = rawSkills.length > 0 && typeof rawSkills[0] === "object";
 
   const initGroups = () => {
-    if (isGrouped) return rawSkills.map(g => ({ group: g.group || "", icon: g.icon || "⚙️", items: (g.items || []).join(", ") }));
-    return rawSkills.length > 0 ? [{ group: "General", icon: "⚙️", items: rawSkills.join(", ") }] : [{ group: "", icon: "⚙️", items: "" }];
+    if (isGrouped) return rawSkills.map(g => ({ group: g.group || "", icon: g.icon || DEFAULT_SKILL_ICON, items: (g.items || []).join(", ") }));
+    return rawSkills.length > 0 ? [{ group: "General", icon: DEFAULT_SKILL_ICON, items: rawSkills.join(", ") }] : [{ group: "", icon: DEFAULT_SKILL_ICON, items: "" }];
   };
 
   const [groups, setGroups] = useState(initGroups);
 
-  const addGroup    = ()      => setGroups(p => [...p, { group: "", icon: "⚙️", items: "" }]);
+  const addGroup    = ()      => setGroups(p => [...p, { group: "", icon: DEFAULT_SKILL_ICON, items: "" }]);
   const removeGroup = i       => setGroups(p => p.filter((_, idx) => idx !== i));
   const updateGroup = (i,k,v) => setGroups(p => p.map((g, idx) => idx === i ? { ...g, [k]: v } : g));
   const moveUp      = i       => { if (i === 0) return; const l = [...groups]; [l[i-1], l[i]] = [l[i], l[i-1]]; setGroups(l); };
@@ -130,7 +119,7 @@ export default function SkillsTab({ profile, onSave, saving }) {
   const handleSave = async () => {
     const skills = groups.map(g => ({
       group: g.group.trim(),
-      icon: g.icon || "⚙️",
+      icon: g.icon || DEFAULT_SKILL_ICON,
       items: g.items.split(",").map(s => s.trim()).filter(Boolean),
     })).filter(g => g.items.length > 0);
     await onSave({ skills });

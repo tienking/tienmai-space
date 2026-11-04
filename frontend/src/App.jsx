@@ -7,6 +7,8 @@ import { useProfile } from "./hooks/useProfile";
 import { computeGallery, galleryUrl, galleryCaption } from "./lib/gallery";
 import Lightbox from "./components/portfolio/Lightbox";
 import JDMatchBanner from "./components/portfolio/JDMatchBanner";
+import SkillIcon from "./components/SkillIcon";
+import { DEFAULT_SKILL_ICON } from "./lib/skillIcons";
 import { ChatPopup } from "./components/portfolio/ChatPopup";
 import ResumePopup from "./components/portfolio/ResumePopup";
 
@@ -74,8 +76,6 @@ const AD = "#c94429";   // accent dark (hover)
 const BG_DARK  = "#0f0f0f";
 const BG_DARK2 = "#1a1a1a";
 
-// Emoji icons for skill groups
-const GROUP_ICONS = ["⚙️", "🖥️", "🗄️", "☁️", "🧰", "🔗", "🎨", "📱", "🔒", "📊"];
 
 // ── Scroll-reveal hook ────────────────────────────────────────────────────────
 function useReveal(delay = 0) {
@@ -602,7 +602,7 @@ export default function App() {
                   onMouseEnter={e => { e.currentTarget.style.boxShadow = `0 14px 36px ${A}1a`; e.currentTarget.style.transform = "translateY(-5px)"; e.currentTarget.style.borderColor = `${A}50`; }}
                   onMouseLeave={e => { e.currentTarget.style.boxShadow = ""; e.currentTarget.style.transform = ""; e.currentTarget.style.borderColor = "#e5e7eb"; }}>
                   <div style={{ width: 54, height: 54, borderRadius: "50%", background: `${A}10`, border: `2px solid ${A}25`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, marginBottom: 18 }}>
-                    {grp.icon || GROUP_ICONS[gi % GROUP_ICONS.length]}
+                    <SkillIcon icon={grp.icon || DEFAULT_SKILL_ICON} size={28} />
                   </div>
                   <p style={{ fontSize: 14, fontWeight: 700, color: "#111", marginBottom: 14, fontFamily: "'Syne', sans-serif" }}>
                     {grp.group}
