@@ -1,7 +1,9 @@
-from dotenv import load_dotenv
 import os
+from dotenv import load_dotenv
 
-load_dotenv()
+# ENV_FILE points a second site (same code, its own data) at its own .env. Without it the
+# .env next to the code is used, which would leak this site's secrets into the other one.
+load_dotenv(os.getenv("ENV_FILE") or None)
 
 # --- Secrets (stored in .env, never commit) ---
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
@@ -9,6 +11,15 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 MONGODB_URL = os.getenv("MONGODB_URL")
 JWT_SECRET = os.getenv("JWT_SECRET")
+# First admin account, created on startup only while the database has none.
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
+
+# --- Site identity: one codebase serves several domains, each with its own database ---
+SITE_DOMAIN = os.getenv("SITE_DOMAIN") or "tienmai.space"
+DB_NAME = os.getenv("DB_NAME") or "tienmai"
+# Files the admin uploads (resume) live here, outside the code checkout.
+DATA_DIR = os.getenv("DATA_DIR") or "/root/tienmai-bot"
 
 # --- App config (edit here, safe to commit) ---
-WEBHOOK_URL = "https://tienmai.space/webhook"
+WEBHOOK_URL = f"https://{SITE_DOMAIN}/webhook"

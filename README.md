@@ -2,7 +2,7 @@
 
 Personal portfolio website with an AI-powered chatbot, self-hosted on a VPS.
 
-🌐 **Live:** [tienmai.space](https://tienmai.space)
+🌐 **Live:** [tienmai.space](https://tienmai.space) · [thanhnhan.space](https://thanhnhan.space) (same code, separate site)
 
 ---
 
@@ -76,18 +76,22 @@ tienmai-space/
 ├── main.py                       # FastAPI app entry + Telegram bot
 ├── api.py                        # All API routes
 ├── auth.py                       # JWT auth (admin)
-├── config.py                     # Config (secrets from .env + app constants)
+├── config.py                     # Config (secrets from .env, site identity, app constants)
 ├── database.py                   # MongoDB operations
 ├── notifications.py              # Telegram push notifications
 ├── deploy/
 │   ├── nginx.conf                # Nginx config reference
-│   └── tienmai-api.service       # Systemd service unit file
+│   ├── tienmai-api.service       # Systemd service unit file
+│   ├── thanhnhan-nginx.conf      # Second site: nginx (HTTP; certbot adds HTTPS)
+│   ├── thanhnhan-api.service     # Second site: backend on port 8005
+│   └── thanhnhan.env.example     # Second site: .env template
 ├── uploads/
 │   └── resume.pdf                # Portfolio resume (not committed)
 └── frontend/
     ├── index.html                # Portfolio page entry (loads Syne + DM Mono fonts)
     ├── admin.html                # Admin page entry
-    ├── vite.config.js            # Vite multi-page config (2 entries)
+    ├── vite.config.js            # Vite multi-page config (2 entries) + per-site head, robots.txt, sitemap.xml
+    ├── sites.js                  # Per-site domain, title, SEO tags (build picks one with SITE=<key>)
     └── src/
         ├── main.jsx              # Portfolio app entry (no index.css — App.jsx has GLOBAL_CSS)
         ├── admin.jsx             # Admin app entry (imports index.css for dark theme)
@@ -157,9 +161,19 @@ TELEGRAM_CHAT_ID=        # Your personal Telegram user ID (for owner notificatio
 GEMINI_API_KEY=
 MONGODB_URL=
 JWT_SECRET=              # Random 64-char string — used for admin tokens
+
+# Only for a second site on the same code (defaults are tienmai.space's):
+SITE_DOMAIN=             # thanhnhan.space
+DB_NAME=                 # thanhnhan
+DATA_DIR=                # where the resume upload lives, e.g. /root/thanhnhan-bot
+ADMIN_USERNAME=          # first admin, created on startup while the database has none
+ADMIN_PASSWORD=
+ENV_FILE=                # set by systemd: which .env to read (keeps the sites' secrets apart)
 ```
 
-> Admin credentials are stored in MongoDB, not in `.env`. Set them once via `seed_admin.py` on first deploy, then change them through Admin → Settings tab.
+`TELEGRAM_TOKEN` is optional: without it the bot and owner notifications are off.
+
+> Admin credentials are stored in MongoDB, not in `.env`. On a fresh database the first admin is created on startup from `ADMIN_USERNAME` / `ADMIN_PASSWORD`; change them later through Admin → Settings tab.
 
 ---
 
@@ -196,6 +210,15 @@ npm run dev                    # proxies /api/ to http://127.0.0.1:8000
 > **Which version is live?** The UI shows `v<x.y.z>` at the bottom of the portfolio footer — the `version` from `frontend/package.json`, bumped on every code change. After the CI pipeline finishes it should match `package.json` on `main` — if not, the deploy didn't run or the build failed.
 
 Hosted on **Hostinger VPS** with auto-deploy via GitLab CI/CD.
+
+### Multiple sites
+
+One codebase serves two domains, each a separate site with its own database, admin and secrets:
+
+- **tienmai.space** — `npm run build`, service `tienmai-api` (port 8000), database `tienmai`
+- **thanhnhan.space** — `npm run build:thanhnhan`, service `thanhnhan-api` (port 8005), database `thanhnhan`; no Job Tracker or Live Apps tab
+
+Per-site texts known before the profile loads (domain, page title, SEO and link-preview tags, whether Live Apps shows) live in `frontend/sites.js`; the build picks one with `SITE=<key>` and generates `robots.txt` / `sitemap.xml` for its domain. Setup: SETUP.md §17. Files: `deploy/thanhnhan-api.service`, `deploy/thanhnhan-nginx.conf`, `deploy/thanhnhan.env.example`.
 
 Every push to `main` triggers:
 1. `git pull origin main`

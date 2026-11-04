@@ -1,0 +1,17 @@
+[Unit]
+Description=Thanhnhan FastAPI App (tienmai-space code, thanhnhan.space data)
+After=network.target mongod.service
+Wants=mongod.service
+
+[Service]
+Type=simple
+# Same code as tienmai-api; its own .env (database, secrets) and uploads in /root/thanhnhan-bot.
+WorkingDirectory=/root/tienmai-bot
+Environment=ENV_FILE=/root/thanhnhan-bot/.env
+EnvironmentFile=/root/thanhnhan-bot/.env
+ExecStart=/root/tienmai-bot/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8005
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

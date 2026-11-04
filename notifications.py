@@ -1,6 +1,6 @@
 import io
 from telegram import Bot
-from config import TELEGRAM_TOKEN, TELEGRAM_CHAT_ID
+from config import TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, SITE_DOMAIN
 
 
 async def _bot():
@@ -13,7 +13,7 @@ async def notify_new_chat(first_message: str):
         return
     try:
         bot = await _bot()
-        text = f"💬 New visitor on tienmai.space!\n\n{first_message[:300]}"
+        text = f"💬 New visitor on {SITE_DOMAIN}!\n\n{first_message[:300]}"
         await bot.send_message(chat_id=int(TELEGRAM_CHAT_ID), text=text)
     except Exception as e:
         print(f"Telegram notify error: {e}")
@@ -31,7 +31,7 @@ async def notify_jd_upload(file_bytes: bytes, filename: str, result: dict):
             chat_id=chat_id,
             document=io.BytesIO(file_bytes),
             filename=filename,
-            caption="📄 A recruiter just uploaded a JD on tienmai.space"
+            caption=f"📄 A recruiter just uploaded a JD on {SITE_DOMAIN}"
         )
 
         pct = result.get("match_percent", 0)

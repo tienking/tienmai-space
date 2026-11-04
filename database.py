@@ -1,10 +1,10 @@
 from motor.motor_asyncio import AsyncIOMotorClient
-from config import MONGODB_URL
+from config import MONGODB_URL, DB_NAME
 from datetime import datetime, timedelta
 
 # --- Connection ---
 client = AsyncIOMotorClient(MONGODB_URL)
-db = client["tienmai"]
+db = client[DB_NAME]
 
 # --- Collections ---
 chat_collection = db["chat_history"]
@@ -17,11 +17,11 @@ admin_sessions_col = db["admin_sessions"]
 async def get_profile():
     """Retrieve profile from database."""
     profile = await profile_collection.find_one({}, {"_id": 0})
-    return profile
+    return profile or {}  # a new site starts with no profile
 
 async def update_profile(updates: dict):
     """Update profile fields in database."""
-    await profile_collection.update_one({}, {"$set": updates})
+    await profile_collection.update_one({}, {"$set": updates}, upsert=True)
 
 # --- Chat History ---
 async def save_message(session_id: str, role: str, content: str, source: str = "web"):

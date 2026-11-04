@@ -6,6 +6,7 @@ __pycache__/
 *.pyc
 frontend/node_modules/
 frontend/dist/
+frontend/dist-*/
 template/
 CLAUDE.md
 PROJECT_CONTEXT.xml

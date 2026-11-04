@@ -3,8 +3,9 @@ from telegram import Update
 from telegram.ext import Application, MessageHandler, filters, ContextTypes
 from google import genai
 from google.genai import types
-from config import TELEGRAM_TOKEN, GEMINI_API_KEY, WEBHOOK_URL
-from database import save_message, get_chat_history, get_ai_settings
+from config import TELEGRAM_TOKEN, GEMINI_API_KEY, WEBHOOK_URL, ADMIN_USERNAME, ADMIN_PASSWORD
+from database import save_message, get_chat_history, get_ai_settings, get_admin_credentials, set_admin_credentials
+from auth import hash_password
 from api import router
 
 # --- Gemini Client ---
@@ -13,7 +14,8 @@ client = genai.Client(api_key=GEMINI_API_KEY)
 # --- Telegram & FastAPI Setup ---
 app = FastAPI()
 app.include_router(router)
-bot_app = Application.builder().token(TELEGRAM_TOKEN).build()
+# The Telegram bot is optional: a site without TELEGRAM_TOKEN runs without it.
+bot_app = Application.builder().token(TELEGRAM_TOKEN).build() if TELEGRAM_TOKEN else None
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handle incoming Telegram messages and save to MongoDB."""
@@ -54,12 +56,19 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("Sorry, I'm having trouble processing that right now.")
 
 # Register message handler (excludes commands)
-bot_app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+if bot_app:
+    bot_app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
 
 @app.on_event("startup")
 async def startup():
-    """Initialize bot and set webhook on startup."""
+    """Create the first admin if needed, then initialize the bot and set its webhook."""
     import os
+    if ADMIN_USERNAME and ADMIN_PASSWORD and not await get_admin_credentials():
+        await set_admin_credentials(ADMIN_USERNAME, hash_password(ADMIN_PASSWORD))
+        print(f"Admin account created: {ADMIN_USERNAME}")
+    if not bot_app:
+        print("Telegram bot disabled (no TELEGRAM_TOKEN)")
+        return
     await bot_app.initialize()
     if os.getenv("SKIP_WEBHOOK") == "1":
         print("Telegram webhook skipped (local dev mode)")
@@ -70,11 +79,14 @@ async def startup():
 @app.on_event("shutdown")
 async def shutdown():
     """Clean up on shutdown."""
-    await bot_app.shutdown()
+    if bot_app:
+        await bot_app.shutdown()
 
 @app.post("/webhook")
 async def webhook(request: Request):
     """Endpoint for Telegram to post updates via webhook."""
+    if not bot_app:
+        return {"ok": False}
     try:
         data = await request.json()
         update = Update.de_json(data, bot_app.bot)

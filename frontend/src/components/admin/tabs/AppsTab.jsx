@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-// Web apps deployed under tienmai.space (one repo + backend each, see STRUCTURE.md).
+// Web apps deployed under tienmai.space (only that site shows this tab) (one repo + backend each, see STRUCTURE.md).
 // statusUrl: any API route of that backend — 2xx/401/403 means the backend answered.
 const APPS = [
   {

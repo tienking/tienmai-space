@@ -22,6 +22,7 @@ This guide walks through setting up the entire stack from zero: VPS, domain, dat
 14. [GitLab CI/CD](#14-gitlab-cicd)
 15. [Seed Initial Data](#15-seed-initial-data)
 16. [Verify Everything Works](#16-verify-everything-works)
+17. [Second Site on the Same VPS (thanhnhan.space)](#17-second-site-on-the-same-vps-thanhnhanspace)
 
 ---
 
@@ -590,6 +591,87 @@ Run through this checklist:
 □ Telegram notification received when JD is uploaded
 □ Push to GitLab main → pipeline triggers → site updates
 ```
+
+---
+
+## 17. Second Site on the Same VPS (thanhnhan.space)
+
+The same code serves **thanhnhan.space** as a separate site: its own database (`thanhnhan`), admin account, uploads and secrets, but no Job Tracker or Live Apps. Both run from the one checkout in `/root/tienmai-bot`, so every push updates both.
+
+| | tienmai.space | thanhnhan.space |
+|---|---|---|
+| Backend service | `tienmai-api` (port 8000) | `thanhnhan-api` (port 8005) |
+| `.env` and uploads | `/root/tienmai-bot` | `/root/thanhnhan-bot` |
+| Frontend build | `npm run build` → `frontend/dist` | `npm run build:thanhnhan` → `frontend/dist-thanhnhan` |
+| Database | `tienmai` | `thanhnhan` (same cluster) |
+| Site texts (title, SEO) | `frontend/sites.js` → `tienmai` | `frontend/sites.js` → `thanhnhan` |
+
+### 17.1 DNS
+
+In hPanel → **Domains → thanhnhan.space → DNS / Nameservers**, add:
+
+| Type | Name | Points to |
+|---|---|---|
+| A | `@` | the VPS IP (same as tienmai.space) |
+| A | `www` | the VPS IP |
+
+Check with `dig +short thanhnhan.space` until it returns the VPS IP.
+
+### 17.2 Secrets
+
+```bash
+mkdir -p /root/thanhnhan-bot
+cp /root/tienmai-bot/deploy/thanhnhan.env.example /root/thanhnhan-bot/.env
+openssl rand -hex 32      # paste as JWT_SECRET — must differ from tienmai.space
+nano /root/thanhnhan-bot/.env
+chmod 600 /root/thanhnhan-bot/.env
+```
+
+`MONGODB_URL` and `GEMINI_API_KEY` can be the same as tienmai.space. `ADMIN_USERNAME` / `ADMIN_PASSWORD` create the first admin on startup while the `thanhnhan` database has none; after that the password is changed in Admin → Settings. Leave `TELEGRAM_TOKEN` empty to run without the bot.
+
+### 17.3 Build the Frontend
+
+```bash
+cd /root/tienmai-bot/frontend
+npm run build:thanhnhan
+```
+
+### 17.4 Backend Service
+
+```bash
+cp /root/tienmai-bot/deploy/thanhnhan-api.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now thanhnhan-api
+journalctl -u thanhnhan-api -n 20      # expect "Admin account created" on the first start
+```
+
+### 17.5 Nginx and SSL
+
+```bash
+cp /root/tienmai-bot/deploy/thanhnhan-nginx.conf /etc/nginx/sites-available/thanhnhan.space
+ln -s /etc/nginx/sites-available/thanhnhan.space /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+certbot --nginx -d thanhnhan.space -d www.thanhnhan.space   # adds HTTPS + redirect
+```
+
+### 17.6 Deploy Script
+
+Add the second build and restart to `/usr/local/bin/deploy-tienmai.sh`:
+
+```bash
+cd frontend
+npm install --silent
+npm run build
+npm run build:thanhnhan
+cd ..
+
+systemctl restart tienmai-api
+systemctl restart thanhnhan-api
+```
+
+### 17.7 First Login
+
+Open `https://thanhnhan.space/admin`, sign in with the admin from `.env`, then fill in the profile tabs and pick a model under **AI Models** (the chatbot needs one).
 
 ---
 

@@ -31,7 +31,7 @@ export default function ResumePopup({ onClose }) {
             </div>
           )}
           <iframe
-            src={`https://docs.google.com/viewer?url=https://tienmai.space/api/resume/file&embedded=true`}
+            src={`https://docs.google.com/viewer?url=https://${__SITE_DOMAIN__}/api/resume/file&embedded=true`}
             style={{ width: "100%", height: "100%", border: "none" }}
             title="Resume"
             onLoad={() => setIframeLoading(false)}

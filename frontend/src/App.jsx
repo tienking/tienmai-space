@@ -1,4 +1,4 @@
-// App.jsx — Main portfolio page (tienmai.space)
+// App.jsx — Main portfolio page
 // Template-inspired design: dark hero, orange/coral accent, service-card skills,
 // dark footer. Self-contained: all colors explicit, no index.css CSS var deps.
 
@@ -774,7 +774,7 @@ export default function App() {
           </div>
           <div style={{ height: 1, background: "rgba(255,255,255,0.06)", marginBottom: 24 }} />
           <p style={{ fontSize: 11, color: "rgba(255,255,255,0.2)", fontFamily: "'DM Mono', monospace" }}>
-            Built with React &amp; FastAPI · tienmai.space
+            Built with React &amp; FastAPI · {__SITE_DOMAIN__}
           </p>
           <p style={{ fontSize: 10, color: "rgba(255,255,255,0.15)", fontFamily: "'DM Mono', monospace", marginTop: 6 }}>
             v{__APP_VERSION__}

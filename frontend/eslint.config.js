@@ -14,7 +14,8 @@ export default defineConfig([
       reactRefresh.configs.vite,
     ],
     languageOptions: {
-      globals: globals.browser,
+      // Build-time constants from vite.config.js
+      globals: { ...globals.browser, __APP_VERSION__: "readonly", __SITE_DOMAIN__: "readonly", __SITE_LIVE_APPS__: "readonly" },
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },

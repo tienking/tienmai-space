@@ -47,7 +47,7 @@ export default function FontsTab({ fonts, onSave, saving }) {
             }}>
               <div>
                 <p style={{ fontSize: 20, fontFamily: `'${font.name}', sans-serif`, fontWeight: 700, color: "var(--text)", marginBottom: 2 }}>
-                  Tien Mai Duc
+                  The quick brown fox
                 </p>
                 <p style={{ fontSize: 12, color: "var(--text-muted)" }}>{font.name} — {font.desc}</p>
               </div>

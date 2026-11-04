@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 from google import genai
 from google.genai import types
-from config import GEMINI_API_KEY
+from config import GEMINI_API_KEY, DATA_DIR
 from database import (save_message, get_chat_history, delete_chat_history, log_visitor, get_profile, update_profile,
                       get_analytics_data, is_first_web_message, get_ai_settings, update_ai_settings,
                       set_admin_credentials, get_admin_token_version, increment_admin_token_version,
@@ -69,7 +69,7 @@ def _reset_login_attempts(ip: str):
 router = APIRouter()
 
 # --- Resume path ---
-RESUME_PATH = "/root/tienmai-bot/uploads/resume.pdf"
+RESUME_PATH = os.path.join(DATA_DIR, "uploads", "resume.pdf")
 
 # --- Models ---
 class ChatRequest(BaseModel):

@@ -42,7 +42,7 @@ export default function LoginPage({ onLogin }) {
       <div style={{ width: 360, background: "var(--bg-surface)", border: "1px solid var(--border)", borderRadius: 20, padding: 32 }}>
         <p style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--accent)", letterSpacing: "0.1em", marginBottom: 8 }}>ADMIN</p>
         <h1 style={{ fontSize: "1.6rem", fontWeight: 700, marginBottom: 4 }}>Sign in</h1>
-        <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 28 }}>tienmai.space dashboard</p>
+        <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 28 }}>{__SITE_DOMAIN__} dashboard</p>
         <div style={{ marginBottom: 14 }}>
           <label style={{ fontSize: 12, color: "var(--text-muted)", display: "block", marginBottom: 6 }}>Username</label>
           <input value={username} onChange={e => setUsername(e.target.value)} onKeyDown={e => e.key === "Enter" && handleSubmit()} disabled={isLocked} style={inputStyle} />

@@ -146,7 +146,8 @@ function Dashboard({ token, onLogout }) {
     { id: "resume",         icon: "📄", label: "Resume" },
     { id: "analytics",      icon: "📊", label: "Analytics" },
     { id: "ai",             icon: "🤖", label: "AI Models" },
-    { id: "apps",           icon: "🚀", label: "Live Apps" },
+    // Only the site whose domain hosts the apps lists them.
+    ...(__SITE_LIVE_APPS__ ? [{ id: "apps", icon: "🚀", label: "Live Apps" }] : []),
     { id: "settings",       icon: "⚙️", label: "Settings" },
   ];
 
@@ -158,7 +159,7 @@ function Dashboard({ token, onLogout }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <p style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--accent)", letterSpacing: "0.1em" }}>ADMIN</p>
           <span style={{ color: "var(--border)" }}>·</span>
-          <p style={{ fontSize: 14, fontWeight: 500 }}>tienmai.space</p>
+          <p style={{ fontSize: 14, fontWeight: 500 }}>{__SITE_DOMAIN__}</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           {saved && <span style={{ fontSize: 12, color: "var(--accent)", fontFamily: "var(--font-mono)" }}>✓ Saved</span>}
@@ -199,7 +200,7 @@ function Dashboard({ token, onLogout }) {
           {activeTab === "resume"      && <div style={SP}><ResumeTab token={token} resumeVisible={profile.resumeVisible !== false} onSave={save} saving={saving} /></div>}
           {activeTab === "analytics"   && <div style={SP}><AnalyticsTab token={token} /></div>}
           {activeTab === "ai"          && <div style={SP}><AITab token={token} /></div>}
-          {activeTab === "apps"        && <div style={SP}><AppsTab /></div>}
+          {activeTab === "apps" && __SITE_LIVE_APPS__ && <div style={SP}><AppsTab /></div>}
           {activeTab === "settings"    && <div style={SP}><SettingsTab token={token} onLogout={onLogout} /></div>}
         </div>
       </div>
