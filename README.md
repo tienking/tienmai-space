@@ -99,6 +99,7 @@ tienmai-space/
         ├── AdminApp.jsx          # Admin root — 12 tabs (Theme + Fonts removed)
         ├── index.css             # Global styles
         ├── assets/icons/         # Skill group icon set (PNG, Icons8)
+        ├── assets/icons8-student-male-96.png  # Certifications icon (kept out of the skill icon set)
         ├── lib/
         │   ├── gallery.js        # Gallery helpers (galleryUrl, galleryCaption, computeGallery)
         │   ├── owner.js          # Owner-named texts (chat greeting, resume file name)

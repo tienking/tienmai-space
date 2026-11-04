@@ -7,6 +7,7 @@ import { useProfile } from "./hooks/useProfile";
 import { computeGallery, galleryUrl, galleryCaption } from "./lib/gallery";
 import Lightbox from "./components/portfolio/Lightbox";
 import JDMatchBanner from "./components/portfolio/JDMatchBanner";
+import certIcon from "./assets/icons8-student-male-96.png";
 import SkillIcon from "./components/SkillIcon";
 import { DEFAULT_SKILL_ICON } from "./lib/skillIcons";
 import { ChatPopup } from "./components/portfolio/ChatPopup";
@@ -218,7 +219,9 @@ function CertList({ certifications }) {
             }}
               onMouseEnter={e => { e.currentTarget.style.transform = "translateX(4px)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(0,0,0,0.08)"; }}
               onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}>
-              <div style={{ width: 40, height: 40, borderRadius: "50%", background: expired ? "#fee2e2" : `${A}12`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>🎓</div>
+              <div style={{ width: 40, height: 40, borderRadius: "50%", background: expired ? "#fee2e2" : `${A}12`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <img src={certIcon} alt="" draggable={false} style={{ width: 28, height: 28, objectFit: "contain" }} />
+              </div>
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 6 }}>
                   <div>
