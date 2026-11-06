@@ -19,9 +19,9 @@ const APPS = [
     url: "/projects/ai-dashboard/", statusUrl: "/api/ai-dashboard/health",
   },
   {
-    id: "crypto-news", icon: "🪙", name: "Crypto Analysis",
+    id: "crypto-analysis", icon: "🪙", name: "Crypto Analysis",
     description: "Coin trend score from 7 weighted criteria on Binance data, with market chart + AI chat.",
-    url: "/projects/crypto-news/", adminUrl: "/projects/crypto-news/admin", statusUrl: "/api/crypto-news/health",
+    url: "/projects/crypto-analysis/", adminUrl: "/projects/crypto-analysis/admin", statusUrl: "/api/crypto-analysis/health",
   },
   {
     id: "music-together", icon: "🎵", name: "Music Together",
