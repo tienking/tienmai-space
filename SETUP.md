@@ -244,6 +244,8 @@ Fill in:
 TELEGRAM_TOKEN=your_telegram_bot_token
 TELEGRAM_CHAT_ID=your_personal_telegram_id
 GEMINI_API_KEY=your_gemini_api_key
+GEMINI_BASE_URL=          # optional relay, e.g. https://gemini-relay.tienmai.workers.dev (see below)
+GEMINI_RELAY_TOKEN=       # shared secret the relay checks (x-relay-token)
 MONGODB_URL=mongodb+srv://tienmai_user:password@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
 JWT_SECRET=generate_a_random_64char_string
 ```

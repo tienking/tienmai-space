@@ -3,13 +3,13 @@ from telegram import Update
 from telegram.ext import Application, MessageHandler, filters, ContextTypes
 from google import genai
 from google.genai import types
-from config import TELEGRAM_TOKEN, GEMINI_API_KEY, WEBHOOK_URL, ADMIN_USERNAME, ADMIN_PASSWORD
+from config import TELEGRAM_TOKEN, GEMINI_API_KEY, GEMINI_HTTP_OPTIONS, WEBHOOK_URL, ADMIN_USERNAME, ADMIN_PASSWORD
 from database import save_message, get_chat_history, get_ai_settings, get_admin_credentials, set_admin_credentials
 from auth import hash_password
 from api import router
 
 # --- Gemini Client ---
-client = genai.Client(api_key=GEMINI_API_KEY)
+client = genai.Client(api_key=GEMINI_API_KEY, http_options=GEMINI_HTTP_OPTIONS)
 
 # --- Telegram & FastAPI Setup ---
 app = FastAPI()

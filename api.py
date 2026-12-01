@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 from google import genai
 from google.genai import types
-from config import GEMINI_API_KEY, DATA_DIR
+from config import GEMINI_API_KEY, GEMINI_HTTP_OPTIONS, DATA_DIR
 from database import (save_message, get_chat_history, delete_chat_history, log_visitor, get_profile, update_profile,
                       get_analytics_data, is_first_web_message, get_ai_settings, update_ai_settings,
                       set_admin_credentials, get_admin_token_version, increment_admin_token_version,
@@ -23,7 +23,7 @@ import unicodedata
 import pdfplumber
 
 # --- Gemini Client ---
-client = genai.Client(api_key=GEMINI_API_KEY)
+client = genai.Client(api_key=GEMINI_API_KEY, http_options=GEMINI_HTTP_OPTIONS)
 
 # --- Admin login rate limiting (in-memory, resets on restart) ---
 _login_attempts: dict = {}  # ip -> {"count": int, "locked_until": float}

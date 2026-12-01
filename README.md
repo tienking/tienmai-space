@@ -166,6 +166,8 @@ tienmai-space/
 TELEGRAM_TOKEN=
 TELEGRAM_CHAT_ID=        # Your personal Telegram user ID (for owner notifications)
 GEMINI_API_KEY=
+GEMINI_BASE_URL=          # optional relay, e.g. https://gemini-relay.tienmai.workers.dev (see below)
+GEMINI_RELAY_TOKEN=       # shared secret the relay checks (x-relay-token)
 MONGODB_URL=
 JWT_SECRET=              # Random 64-char string — used for admin tokens
 
@@ -177,6 +179,9 @@ ADMIN_USERNAME=          # first admin, created on startup while the database ha
 ADMIN_PASSWORD=
 ENV_FILE=                # set by systemd: which .env to read (keeps the sites' secrets apart)
 ```
+
+**Gemini relay.** Google refuses Gemini calls from the Racknerd VPS IP ("User location is not supported"), so on the VPS all Gemini calls go through the Cloudflare Worker `gemini-relay` (`https://gemini-relay.tienmai.workers.dev`). It forwards `/v1beta/...` to `generativelanguage.googleapis.com` only when the `x-relay-token` header matches its `RELAY_TOKEN` secret; the Gemini key still travels as usual. Leave `GEMINI_BASE_URL` empty to call Google directly (local development).
+
 
 `TELEGRAM_TOKEN` is optional: without it the bot and owner notifications are off.
 
