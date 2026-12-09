@@ -330,7 +330,11 @@ server {
 
 ### 11.2 Enable Site
 
+The HTTPS server includes the shared security headers (HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy). Copy the snippet first, add `include /etc/nginx/snippets/security-headers.conf;` under `server_name` in the 443 block (as in `deploy/nginx.conf`), and hide the nginx version:
+
 ```bash
+cp /root/tienmai-bot/deploy/security-headers.conf /etc/nginx/snippets/
+sed -i 's/# server_tokens off;/server_tokens off;/' /etc/nginx/nginx.conf
 ln -s /etc/nginx/sites-available/tienmai /etc/nginx/sites-enabled/tienmai
 nginx -t
 systemctl reload nginx
@@ -650,7 +654,7 @@ journalctl -u thanhnhan-api -n 20      # expect "Admin account created" on the f
 ### 17.5 Nginx and SSL
 
 ```bash
-cp /root/tienmai-bot/deploy/thanhnhan-nginx.conf /etc/nginx/sites-available/thanhnhan.space
+cp /root/tienmai-bot/deploy/thanhnhan-nginx.conf /etc/nginx/sites-available/thanhnhan.space   # includes snippets/security-headers.conf (§11.2)
 ln -s /etc/nginx/sites-available/thanhnhan.space /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
 certbot --nginx -d thanhnhan.space -d www.thanhnhan.space   # adds HTTPS + redirect

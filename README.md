@@ -81,6 +81,7 @@ tienmai-space/
 ├── notifications.py              # Telegram push notifications
 ├── deploy/
 │   ├── nginx.conf                # Nginx config reference
+│   ├── security-headers.conf     # Nginx snippet: HSTS, nosniff, frame/referrer policy (both sites)
 │   ├── tienmai-api.service       # Systemd service unit file
 │   ├── thanhnhan-nginx.conf      # Second site: nginx (HTTP; certbot adds HTTPS)
 │   ├── thanhnhan-api.service     # Second site: backend on port 8005
