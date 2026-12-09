@@ -368,6 +368,15 @@ certbot renew --dry-run
 
 ### 13.1 Copy Service File
 
+The service runs as its own system user `tienmai` (not root): the code and venv stay root-owned, so the app cannot change them; it can read only its own `.env` and write only `/root/tienmai-bot/uploads`. One-time setup:
+
+```bash
+useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin tienmai
+chown root:tienmai /root/tienmai-bot/.env && chmod 640 /root/tienmai-bot/.env
+mkdir -p /root/tienmai-bot/uploads && chown -R tienmai:tienmai /root/tienmai-bot/uploads && chmod 750 /root/tienmai-bot/uploads
+chmod 711 /root    # nginx and the app users may pass through /root, not list it
+```
+
 The service file is already in the repo:
 
 ```bash
@@ -630,8 +639,12 @@ mkdir -p /root/thanhnhan-bot
 cp /root/tienmai-bot/deploy/thanhnhan.env.example /root/thanhnhan-bot/.env
 openssl rand -hex 32      # paste as JWT_SECRET — must differ from tienmai.space
 nano /root/thanhnhan-bot/.env
-chmod 600 /root/thanhnhan-bot/.env
+useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin thanhnhan
+chown root:thanhnhan /root/thanhnhan-bot/.env && chmod 640 /root/thanhnhan-bot/.env
+mkdir -p /root/thanhnhan-bot/uploads && chown -R thanhnhan:thanhnhan /root/thanhnhan-bot/uploads && chmod 750 /root/thanhnhan-bot/uploads
 ```
+
+The service runs as user `thanhnhan`: it reads the shared code in `/root/tienmai-bot` but only its own `.env` (not tienmai's) and writes only its `uploads/`.
 
 `MONGODB_URL` and `GEMINI_API_KEY` can be the same as tienmai.space. `ADMIN_USERNAME` / `ADMIN_PASSWORD` create the first admin on startup while the `thanhnhan` database has none; after that the password is changed in Admin → Settings. Leave `TELEGRAM_TOKEN` empty to run without the bot.
 

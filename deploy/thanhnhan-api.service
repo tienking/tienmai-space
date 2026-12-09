@@ -4,6 +4,17 @@ After=network.target mongod.service
 Wants=mongod.service
 
 [Service]
+# Runs as its own system user, not root: code and venv stay root-owned (read-only for
+# the app), .env is root:thanhnhan 640, its only writable directory is /root/thanhnhan-bot/uploads (owned by thanhnhan).
+User=thanhnhan
+Group=thanhnhan
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
 Type=simple
 # Same code as tienmai-api; its own .env (database, secrets) and uploads in /root/thanhnhan-bot.
 WorkingDirectory=/root/tienmai-bot
