@@ -2,7 +2,7 @@
 
 Personal portfolio website with an AI-powered chatbot, self-hosted on a VPS.
 
-🌐 **Live:** [tienmai.space](https://tienmai.space) · [thanhnhan.space](https://thanhnhan.space) (same code, separate site)
+🌐 **Live:** [tienmai.space](https://tienmai.space)
 
 ---
 
@@ -82,10 +82,7 @@ tienmai-space/
 ├── deploy/
 │   ├── nginx.conf                # Nginx config reference
 │   ├── security-headers.conf     # Nginx snippet: HSTS, nosniff, frame/referrer policy (both sites)
-│   ├── tienmai-api.service       # Systemd service unit file
-│   ├── thanhnhan-nginx.conf      # Second site: nginx (HTTP; certbot adds HTTPS)
-│   ├── thanhnhan-api.service     # Second site: backend on port 8005
-│   └── thanhnhan.env.example     # Second site: .env template
+│   └── tienmai-api.service       # Systemd service unit file
 ├── uploads/
 │   └── resume.pdf                # Portfolio resume (not committed)
 └── frontend/
@@ -173,9 +170,9 @@ MONGODB_URL=
 JWT_SECRET=              # Random 64-char string — used for admin tokens
 
 # Only for a second site on the same code (defaults are tienmai.space's):
-SITE_DOMAIN=             # thanhnhan.space
-DB_NAME=                 # thanhnhan
-DATA_DIR=                # where the resume upload lives, e.g. /root/thanhnhan-bot
+SITE_DOMAIN=             # the second site's domain
+DB_NAME=                 # its database name
+DATA_DIR=                # where its resume upload lives
 ADMIN_USERNAME=          # first admin, created on startup while the database has none
 ADMIN_PASSWORD=
 ENV_FILE=                # set by systemd: which .env to read (keeps the sites' secrets apart)
@@ -226,12 +223,9 @@ Hosted on **Hostinger VPS** with auto-deploy via GitLab CI/CD.
 
 ### Multiple sites
 
-One codebase serves two domains, each a separate site with its own database, admin and secrets:
+One codebase can serve more than one domain, each a separate site with its own database, admin and secrets. **tienmai.space** is built with `npm run build`, runs as service `tienmai-api` (port 8000) and uses database `tienmai`.
 
-- **tienmai.space** — `npm run build`, service `tienmai-api` (port 8000), database `tienmai`
-- **thanhnhan.space** — `npm run build:thanhnhan`, service `thanhnhan-api` (port 8005), database `thanhnhan`; no Job Tracker or Live Apps tab
-
-Per-site texts known before the profile loads (domain, page title, SEO and link-preview tags, whether Live Apps shows) live in `frontend/sites.js`; the build picks one with `SITE=<key>` and generates `robots.txt` / `sitemap.xml` for its domain. Setup: SETUP.md §17. Files: `deploy/thanhnhan-api.service`, `deploy/thanhnhan-nginx.conf`, `deploy/thanhnhan.env.example`.
+Per-site texts known before the profile loads (domain, page title, SEO and link-preview tags, whether Live Apps shows) live in `frontend/sites.js`; the build picks one with `SITE=<key>` and generates `robots.txt` / `sitemap.xml` for its domain. Setup: SETUP.md §17.
 
 Every push to `main` triggers:
 1. `git pull origin main`
