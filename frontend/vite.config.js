@@ -91,6 +91,8 @@ export default defineConfig({
     },
   },
   build: {
+    // tienmai.space builds to dist/, any other site to dist-<key>/ (SITE=<key> npm run build).
+    outDir: site.key === "tienmai" ? "dist" : `dist-${site.key}`,
     // Skill icons stay separate files (loaded when shown), not inlined into the JS bundle.
     assetsInlineLimit: (file) => (file.split("\\").join("/").includes("/src/assets/icons/") ? false : undefined),
     rollupOptions: {

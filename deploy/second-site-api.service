@@ -1,13 +1,13 @@
 [Unit]
-Description=Thanhnhan FastAPI App (tienmai-space code, thanhnhan.space data)
+Description=Second site FastAPI App (tienmai-space code, example.com data)
 After=network.target mongod.service
 Wants=mongod.service
 
 [Service]
 # Runs as its own system user, not root: code and venv stay root-owned (read-only for
-# the app), .env is root:thanhnhan 640, its only writable directory is /root/thanhnhan-bot/uploads (owned by thanhnhan).
-User=thanhnhan
-Group=thanhnhan
+# the app), .env is root:site2 640, its only writable directory is /root/site2-bot/uploads (owned by site2).
+User=site2
+Group=site2
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=full
@@ -16,10 +16,10 @@ ProtectKernelModules=yes
 ProtectControlGroups=yes
 RestrictSUIDSGID=yes
 Type=simple
-# Same code as tienmai-api; its own .env (database, secrets) and uploads in /root/thanhnhan-bot.
+# Same code as tienmai-api; its own .env (database, secrets) and uploads in /root/site2-bot.
 WorkingDirectory=/root/tienmai-bot
-Environment=ENV_FILE=/root/thanhnhan-bot/.env
-EnvironmentFile=/root/thanhnhan-bot/.env
+Environment=ENV_FILE=/root/site2-bot/.env
+EnvironmentFile=/root/site2-bot/.env
 ExecStart=/root/tienmai-bot/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8005
 Restart=always
 RestartSec=5

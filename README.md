@@ -16,7 +16,6 @@ A full-stack personal profile website featuring:
 - **Telegram Bot** — Same AI assistant on Telegram; pushes owner notifications on new chats and JD uploads
 - **Admin Dashboard** — Full CMS for profile content, analytics, and account settings (Theme + Fonts tabs removed — portfolio uses a fixed design)
 
-> **Note:** The Job Tracker was split out into its own standalone project (repo `job-tracker`, served at `/jobtracker` via a separate backend on port 8001).
 
 ---
 
@@ -82,7 +81,10 @@ tienmai-space/
 ├── deploy/
 │   ├── nginx.conf                # Nginx config reference
 │   ├── security-headers.conf     # Nginx snippet: HSTS, nosniff, frame/referrer policy (both sites)
-│   └── tienmai-api.service       # Systemd service unit file
+│   ├── tienmai-api.service       # Systemd service unit file
+│   ├── second-site-api.service   # A second site on the same code: backend (template)
+│   ├── second-site-nginx.conf    # A second site: nginx (template)
+│   └── second-site.env.example   # A second site: .env template
 ├── uploads/
 │   └── resume.pdf                # Portfolio resume (not committed)
 └── frontend/
@@ -153,7 +155,7 @@ tienmai-space/
 - **Skill group icons:** chosen from the icon set in `frontend/src/assets/icons/` (searchable picker, PNG 96×96, transparent); add an icon by dropping a PNG there and pushing. A group stores the file name without `.png`, so renaming a file means choosing that icon again. Groups saved with an old emoji keep showing it, marked **Choose new** in the admin; a group without an icon uses `development-skill`
 - **Gallery tab:** visibility toggle, drag-and-drop reordering, per-image year (dropdown from first job year to current) and caption
 - **Analytics:** total visitors, total messages, 7-day visitor chart, recent questions list
-- **Live Apps tab:** cards for every app deployed on tienmai.space (Portfolio, Job Tracker, AI Dashboard, Crypto News, Music Together) with Online/Offline status and links to open each app / its admin page in a new tab
+- **Live Apps tab:** cards for the Portfolio and every other app deployed on the domain, with Online/Offline status and links to open each app / its admin page in a new tab. The other apps are listed in `apps.json` in `DATA_DIR` on the server (not in the repo), served to the signed-in admin by `GET /api/admin/apps`, so the public code doesn't reveal their paths
 - **Settings tab:** change username and password (verifies current password first, invalidates all active sessions on change), login history (IP, device, success/fail per attempt)
 
 ---
@@ -164,7 +166,7 @@ tienmai-space/
 TELEGRAM_TOKEN=
 TELEGRAM_CHAT_ID=        # Your personal Telegram user ID (for owner notifications)
 GEMINI_API_KEY=
-GEMINI_BASE_URL=          # optional relay, e.g. https://gemini-relay.tienmai.workers.dev (see below)
+GEMINI_BASE_URL=          # optional relay, e.g. https://<your-relay>.workers.dev (see below)
 GEMINI_RELAY_TOKEN=       # shared secret the relay checks (x-relay-token)
 MONGODB_URL=
 JWT_SECRET=              # Random 64-char string — used for admin tokens
@@ -178,7 +180,7 @@ ADMIN_PASSWORD=
 ENV_FILE=                # set by systemd: which .env to read (keeps the sites' secrets apart)
 ```
 
-**Gemini relay.** Google refuses Gemini calls from the Racknerd VPS IP ("User location is not supported"), so on the VPS all Gemini calls go through the Cloudflare Worker `gemini-relay` (`https://gemini-relay.tienmai.workers.dev`). It forwards `/v1beta/...` to `generativelanguage.googleapis.com` only when the `x-relay-token` header matches its `RELAY_TOKEN` secret; the Gemini key still travels as usual. Leave `GEMINI_BASE_URL` empty to call Google directly (local development).
+**Gemini relay.** Google refuses Gemini calls from the Racknerd VPS IP ("User location is not supported"), so on the VPS all Gemini calls go through a Cloudflare Worker relay (its URL is `GEMINI_BASE_URL`). It forwards `/v1beta/...` to `generativelanguage.googleapis.com` only when the `x-relay-token` header matches its `RELAY_TOKEN` secret; the Gemini key still travels as usual. Leave `GEMINI_BASE_URL` empty to call Google directly (local development).
 
 
 `TELEGRAM_TOKEN` is optional: without it the bot and owner notifications are off.
@@ -225,7 +227,7 @@ Hosted on **Hostinger VPS** with auto-deploy via GitLab CI/CD.
 
 One codebase can serve more than one domain, each a separate site with its own database, admin and secrets. **tienmai.space** is built with `npm run build`, runs as service `tienmai-api` (port 8000) and uses database `tienmai`.
 
-Per-site texts known before the profile loads (domain, page title, SEO and link-preview tags, whether Live Apps shows) live in `frontend/sites.js`; the build picks one with `SITE=<key>` and generates `robots.txt` / `sitemap.xml` for its domain. Setup: SETUP.md §17.
+Per-site texts known before the profile loads (domain, page title, SEO and link-preview tags, whether Live Apps shows) live in `frontend/sites.js` (tienmai.space) and, for other sites, in `frontend/sites.local.json` on the server (not committed); the build picks one with `SITE=<key>` and generates `robots.txt` / `sitemap.xml` for its domain. Setup: SETUP.md §17.
 
 Every push to `main` triggers:
 1. `git pull origin main`

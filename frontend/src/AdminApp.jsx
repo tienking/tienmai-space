@@ -200,7 +200,7 @@ function Dashboard({ token, onLogout }) {
           {activeTab === "resume"      && <div style={SP}><ResumeTab token={token} resumeVisible={profile.resumeVisible !== false} ownerName={profile.name} onSave={save} saving={saving} /></div>}
           {activeTab === "analytics"   && <div style={SP}><AnalyticsTab token={token} /></div>}
           {activeTab === "ai"          && <div style={SP}><AITab token={token} /></div>}
-          {activeTab === "apps" && __SITE_LIVE_APPS__ && <div style={SP}><AppsTab /></div>}
+          {activeTab === "apps" && __SITE_LIVE_APPS__ && <div style={SP}><AppsTab token={token} /></div>}
           {activeTab === "settings"    && <div style={SP}><SettingsTab token={token} onLogout={onLogout} /></div>}
         </div>
       </div>

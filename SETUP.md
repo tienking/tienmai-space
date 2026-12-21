@@ -22,7 +22,7 @@ This guide walks through setting up the entire stack from zero: VPS, domain, dat
 14. [GitLab CI/CD](#14-gitlab-cicd)
 15. [Seed Initial Data](#15-seed-initial-data)
 16. [Verify Everything Works](#16-verify-everything-works)
-17. [Second Site on the Same VPS (thanhnhan.space)](#17-second-site-on-the-same-vps-thanhnhanspace)
+17. [Second Site on the Same VPS](#17-second-site-on-the-same-vps)
 
 ---
 
@@ -244,7 +244,7 @@ Fill in:
 TELEGRAM_TOKEN=your_telegram_bot_token
 TELEGRAM_CHAT_ID=your_personal_telegram_id
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_BASE_URL=          # optional relay, e.g. https://gemini-relay.tienmai.workers.dev (see below)
+GEMINI_BASE_URL=          # optional relay, e.g. https://<your-relay>.workers.dev (see below)
 GEMINI_RELAY_TOKEN=       # shared secret the relay checks (x-relay-token)
 MONGODB_URL=mongodb+srv://tienmai_user:password@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
 JWT_SECRET=generate_a_random_64char_string
@@ -609,68 +609,80 @@ Run through this checklist:
 
 ---
 
-## 17. Second Site on the Same VPS (thanhnhan.space)
+## 17. Second Site on the Same VPS
 
-The same code serves **thanhnhan.space** as a separate site: its own database (`thanhnhan`), admin account, uploads and secrets, but no Job Tracker or Live Apps. Both run from the one checkout in `/root/tienmai-bot`, so every push updates both.
+The same code can serve a second domain as a separate site: its own database, admin account, uploads and secrets, but no Live Apps tab. Below it is called `site2` on `example.com`: put your own key and domain in their place. Both run from the one checkout in `/root/tienmai-bot`, so every push updates both.
 
-| | tienmai.space | thanhnhan.space |
+| | tienmai.space | example.com |
 |---|---|---|
-| Backend service | `tienmai-api` (port 8000) | `thanhnhan-api` (port 8005) |
-| `.env` and uploads | `/root/tienmai-bot` | `/root/thanhnhan-bot` |
-| Frontend build | `npm run build` → `frontend/dist` | `npm run build:thanhnhan` → `frontend/dist-thanhnhan` |
-| Database | `tienmai` | `thanhnhan` (same cluster) |
-| Site texts (title, SEO) | `frontend/sites.js` → `tienmai` | `frontend/sites.js` → `thanhnhan` |
+| Backend service | `tienmai-api` (port 8000) | `site2-api` (port 8005) |
+| `.env` and uploads | `/root/tienmai-bot` | `/root/site2-bot` |
+| Frontend build | `npm run build` → `frontend/dist` | `SITE=site2 npm run build` → `frontend/dist-site2` |
+| Database | `tienmai` | `site2` (same cluster) |
+| Site texts (title, SEO) | `frontend/sites.js` → `tienmai` | `frontend/sites.local.json` → `site2` (server only, not committed) |
 
 ### 17.1 DNS
 
-In hPanel → **Domains → thanhnhan.space → DNS / Nameservers**, add:
+In hPanel → **Domains → example.com → DNS / Nameservers**, add:
 
 | Type | Name | Points to |
 |---|---|---|
 | A | `@` | the VPS IP (same as tienmai.space) |
 | A | `www` | the VPS IP |
 
-Check with `dig +short thanhnhan.space` until it returns the VPS IP.
+Check with `dig +short example.com` until it returns the VPS IP.
 
 ### 17.2 Secrets
 
 ```bash
-mkdir -p /root/thanhnhan-bot
-cp /root/tienmai-bot/deploy/thanhnhan.env.example /root/thanhnhan-bot/.env
+mkdir -p /root/site2-bot
+cp /root/tienmai-bot/deploy/second-site.env.example /root/site2-bot/.env
 openssl rand -hex 32      # paste as JWT_SECRET — must differ from tienmai.space
-nano /root/thanhnhan-bot/.env
-useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin thanhnhan
-chown root:thanhnhan /root/thanhnhan-bot/.env && chmod 640 /root/thanhnhan-bot/.env
-mkdir -p /root/thanhnhan-bot/uploads && chown -R thanhnhan:thanhnhan /root/thanhnhan-bot/uploads && chmod 750 /root/thanhnhan-bot/uploads
+nano /root/site2-bot/.env
+useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin site2
+chown root:site2 /root/site2-bot/.env && chmod 640 /root/site2-bot/.env
+mkdir -p /root/site2-bot/uploads && chown -R site2:site2 /root/site2-bot/uploads && chmod 750 /root/site2-bot/uploads
 ```
 
-The service runs as user `thanhnhan`: it reads the shared code in `/root/tienmai-bot` but only its own `.env` (not tienmai's) and writes only its `uploads/`.
+The service runs as user `site2`: it reads the shared code in `/root/tienmai-bot` but only its own `.env` (not tienmai's) and writes only its `uploads/`.
 
-`MONGODB_URL` and `GEMINI_API_KEY` can be the same as tienmai.space. `ADMIN_USERNAME` / `ADMIN_PASSWORD` create the first admin on startup while the `thanhnhan` database has none; after that the password is changed in Admin → Settings. Leave `TELEGRAM_TOKEN` empty to run without the bot.
+`MONGODB_URL` and `GEMINI_API_KEY` can be the same as tienmai.space. `ADMIN_USERNAME` / `ADMIN_PASSWORD` create the first admin on startup while the `site2` database has none; after that the password is changed in Admin → Settings. Leave `TELEGRAM_TOKEN` empty to run without the bot.
 
 ### 17.3 Build the Frontend
 
+The site's texts go in `frontend/sites.local.json` (ignored by git, merged into `SITES` in `sites.js` at build time):
+
+```json
+{
+  "site2": {
+    "domain": "example.com", "name": "Owner Name", "title": "Owner Name – Portfolio",
+    "description": "Personal portfolio of Owner Name.", "shortDescription": "Personal portfolio of Owner Name.",
+    "image": null, "liveApps": false, "profileXml": false
+  }
+}
+```
+
 ```bash
 cd /root/tienmai-bot/frontend
-npm run build:thanhnhan
+SITE=site2 npm run build
 ```
 
 ### 17.4 Backend Service
 
 ```bash
-cp /root/tienmai-bot/deploy/thanhnhan-api.service /etc/systemd/system/
+cp /root/tienmai-bot/deploy/second-site-api.service /etc/systemd/system/site2-api.service
 systemctl daemon-reload
-systemctl enable --now thanhnhan-api
-journalctl -u thanhnhan-api -n 20      # expect "Admin account created" on the first start
+systemctl enable --now site2-api
+journalctl -u site2-api -n 20      # expect "Admin account created" on the first start
 ```
 
 ### 17.5 Nginx and SSL
 
 ```bash
-cp /root/tienmai-bot/deploy/thanhnhan-nginx.conf /etc/nginx/sites-available/thanhnhan.space   # includes snippets/security-headers.conf (§11.2)
-ln -s /etc/nginx/sites-available/thanhnhan.space /etc/nginx/sites-enabled/
+cp /root/tienmai-bot/deploy/second-site-nginx.conf /etc/nginx/sites-available/example.com   # includes snippets/security-headers.conf (§11.2)
+ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
-certbot --nginx -d thanhnhan.space -d www.thanhnhan.space   # adds HTTPS + redirect
+certbot --nginx -d example.com -d www.example.com   # adds HTTPS + redirect
 ```
 
 ### 17.6 Deploy Script
@@ -681,16 +693,16 @@ Add the second build and restart to `/usr/local/bin/deploy-tienmai.sh`:
 cd frontend
 npm install --silent
 npm run build
-npm run build:thanhnhan
+SITE=site2 npm run build
 cd ..
 
 systemctl restart tienmai-api
-systemctl restart thanhnhan-api
+systemctl restart site2-api
 ```
 
 ### 17.7 First Login
 
-Open `https://thanhnhan.space/admin`, sign in with the admin from `.env`, then fill in the profile tabs and pick a model under **AI Models** (the chatbot needs one).
+Open `https://example.com/admin`, sign in with the admin from `.env`, then fill in the profile tabs and pick a model under **AI Models** (the chatbot needs one).
 
 ---
 

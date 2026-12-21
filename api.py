@@ -404,6 +404,24 @@ async def get_admin_sessions(username: str = Depends(verify_token)):
             e["created_at"] = e["created_at"].isoformat()
     return entries
 
+# --- Admin: Live Apps ---
+# The apps deployed next to this site are listed in DATA_DIR/apps.json on the server only (not in the
+# code), so neither the public repo nor the JS bundle reveals their paths. Same fields as the
+# Portfolio entry in AppsTab.jsx: id, icon, name, description, url, adminUrl (optional), statusUrl.
+APPS_PATH = os.path.join(DATA_DIR, "apps.json")
+
+@router.get("/api/admin/apps")
+async def get_admin_apps(username: str = Depends(verify_token)):
+    """The other apps under this domain, for the admin's Live Apps tab ([] when there is no file)."""
+    try:
+        with open(APPS_PATH, encoding="utf-8") as f:
+            apps = json.load(f)
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError):
+        raise HTTPException(status_code=500, detail="apps.json is unreadable")
+    return [a for a in apps if isinstance(a, dict)] if isinstance(apps, list) else []
+
 # --- Admin: Verify Current Password ---
 class VerifyPasswordRequest(BaseModel):
     password: str

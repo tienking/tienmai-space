@@ -1,6 +1,12 @@
+import { existsSync, readFileSync } from "fs";
+
 // Sites built from this codebase. Pick one at build time with SITE=<key> (default: tienmai).
 // Each runs its own backend and database; only what has to be known before the profile loads
 // (domain, page title, link previews) lives here. Everything else comes from the admin.
+// Other sites are kept out of the public repo: they go in sites.local.json next to this file
+// ({ "<key>": { same fields } }, ignored by git) on the server that builds them.
+const LOCAL = new URL("./sites.local.json", import.meta.url);
+
 export const SITES = {
   tienmai: {
     domain: "tienmai.space",
@@ -12,17 +18,9 @@ export const SITES = {
     liveApps: true, // the Live Apps tab lists the apps deployed under this domain
     profileXml: true, // public/profile.xml describes this site's owner
   },
-  thanhnhan: {
-    domain: "thanhnhan.space",
-    name: "Thanh Nhan",
-    title: "Thanh Nhan – Portfolio",
-    description: "Personal portfolio of Thanh Nhan.",
-    shortDescription: "Personal portfolio of Thanh Nhan.",
-    image: null,
-    liveApps: false,
-    profileXml: false,
-  },
 };
+
+if (existsSync(LOCAL)) Object.assign(SITES, JSON.parse(readFileSync(LOCAL, "utf-8")));
 
 export function getSite(key = "tienmai") {
   const site = SITES[key];

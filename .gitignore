@@ -10,3 +10,7 @@ frontend/dist-*/
 template/
 CLAUDE.md
 PROJECT_CONTEXT.xml
+
+# Server-only lists that must not be public: other sites (frontend/sites.local.json), other apps (apps.json)
+*.local.json
+apps.json
