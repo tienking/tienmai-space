@@ -69,6 +69,12 @@ def _reset_login_attempts(ip: str):
 # --- Router ---
 router = APIRouter()
 
+
+@router.get("/api/health")
+def health():
+    """For uptime checks: the process answers. Touches neither the database nor the AI."""
+    return {"status": "ok"}
+
 # --- Resume path ---
 RESUME_PATH = os.path.join(DATA_DIR, "uploads", "resume.pdf")
 
