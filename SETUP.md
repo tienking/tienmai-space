@@ -243,6 +243,8 @@ Fill in:
 ```env
 TELEGRAM_TOKEN=your_telegram_bot_token
 TELEGRAM_CHAT_ID=your_personal_telegram_id
+EVENT_URL=               # optional: also post owner notifications as JSON to another service
+EVENT_TOKEN=             # sent to it in the X-Event-Token header
 GEMINI_API_KEY=your_gemini_api_key
 GEMINI_BASE_URL=          # optional relay, e.g. https://<your-relay>.workers.dev (see below)
 GEMINI_RELAY_TOKEN=       # shared secret the relay checks (x-relay-token)

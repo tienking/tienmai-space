@@ -165,6 +165,8 @@ tienmai-space/
 ```env
 TELEGRAM_TOKEN=
 TELEGRAM_CHAT_ID=        # Your personal Telegram user ID (for owner notifications)
+EVENT_URL=               # optional: also post owner notifications as JSON to another service
+EVENT_TOKEN=             # sent to it in the X-Event-Token header
 GEMINI_API_KEY=
 GEMINI_BASE_URL=          # optional relay, e.g. https://<your-relay>.workers.dev (see below)
 GEMINI_RELAY_TOKEN=       # shared secret the relay checks (x-relay-token)

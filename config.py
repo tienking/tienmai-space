@@ -8,6 +8,10 @@ load_dotenv(os.getenv("ENV_FILE") or None)
 # --- Secrets (stored in .env, never commit) ---
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+# Optional: post the same owner notifications as JSON {source, text} to another service. Empty = off.
+EVENT_URL = os.getenv("EVENT_URL") or ""
+EVENT_TOKEN = os.getenv("EVENT_TOKEN") or ""
+EVENT_SOURCE = os.getenv("EVENT_SOURCE") or "portfolio"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 # Optional relay for Gemini calls (Cloudflare Worker "gemini-relay"): Google refuses the VPS IP

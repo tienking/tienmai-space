@@ -1,6 +1,20 @@
 import io
+import httpx
 from telegram import Bot
-from config import TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, SITE_DOMAIN
+from config import TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, SITE_DOMAIN, EVENT_URL, EVENT_TOKEN, EVENT_SOURCE
+
+
+async def _event(text: str):
+    """Same notification to the service at EVENT_URL; the first line is the title. Never raises."""
+    if not EVENT_URL or not EVENT_TOKEN:
+        return
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            r = await client.post(EVENT_URL, headers={"X-Event-Token": EVENT_TOKEN},
+                                  json={"source": EVENT_SOURCE, "text": text[:2000]})
+            r.raise_for_status()
+    except Exception as e:
+        print(f"Event notify error: {type(e).__name__}")
 
 
 async def _bot():
@@ -9,6 +23,7 @@ async def _bot():
 
 async def notify_new_chat(first_message: str):
     """Notify owner when a new web visitor sends their first message."""
+    await _event(f"💬 New visitor on {SITE_DOMAIN}\n{first_message[:300]}")
     if not TELEGRAM_CHAT_ID or not TELEGRAM_TOKEN:
         return
     try:
@@ -21,6 +36,8 @@ async def notify_new_chat(first_message: str):
 
 async def notify_jd_upload(file_bytes: bytes, filename: str, result: dict):
     """Send JD file and match analysis to owner."""
+    await _event(f"📄 JD uploaded on {SITE_DOMAIN}: {result.get('job_title') or filename}\n"
+                 f"Match: {result.get('match_percent', 0)}%\n{result.get('assessment', '')}")
     if not TELEGRAM_CHAT_ID or not TELEGRAM_TOKEN:
         return
     try:
